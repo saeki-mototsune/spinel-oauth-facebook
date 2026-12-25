@@ -1,0 +1,6 @@
+[package]
+name = "spinel-oauth-facebook"
+version = "0.1.0"
+
+[dependencies]
+spinel-oauth = { git = "https://github.com/saeki-mototsune/spinel-oauth", ref = "v0.1.0" }

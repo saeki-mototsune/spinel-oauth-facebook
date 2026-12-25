@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The tests take spinel-oauth's repository, which a workflow here can read
+  # only when it is public, so they do not run while this one is private.
+  test:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: git clone -q --depth 1 https://github.com/saeki-mototsune/spinel-oauth "$RUNNER_TEMP/spinel-oauth"
+      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        with:
+          ruby-version: "3.3"
+      - uses: ./.github/actions/setup-spinel
+        with:
+          repository: saeki-mototsune/spinel
+          tag: "2026.12.23.20499"
+          cache-name: fork
+      - run: script/test "$RUNNER_TEMP/spinel-oauth"
