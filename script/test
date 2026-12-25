@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# The tests against a checkout of spinel-oauth, under Ruby and then, when
+# spin is on PATH, under Spinel.
+#
+#   script/test [SPINEL_OAUTH_DIR]     # ../spinel-oauth unless given
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+base=$(cd "${1:-$root/../spinel-oauth}" && pwd)
+
+ruby -I"$root" -I"$base" "$root/test/facebook.rb" | diff "$root/test/facebook.rb.expected" -
+echo "under Ruby: passed"
+command -v spin > /dev/null || { echo "spin is not on PATH: not tested under Spinel"; exit 0; }
+
+# In a copy whose spin.toml names the checkout in place of the release.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cp -r "$root/spin.toml" "$root/spinel-oauth-facebook.rb" "$root/test" "$work/"
+sed "s|^spinel-oauth = .*|spinel-oauth = { path = \"$base\" }|" "$root/spin.toml" > "$work/spin.toml"
+cd "$work"
+spin test

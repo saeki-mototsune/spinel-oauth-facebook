@@ -1,0 +1,5 @@
+ok   the authorize URL has a state and no PKCE challenge
+ok   the token request is a GET with the secret in its query
+ok   the profile request is signed with the app secret
+ok   a profile's address is never taken as verified, and may be missing
+4 tests, 13 assertions, 0 failures
